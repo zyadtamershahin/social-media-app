@@ -14,6 +14,10 @@ const refresh_signiture_admin= process.env.REFRESH_SIGNITURE_ADMIN as string
 const email_user= process.env.EMAIL as string
 const app_password=process.env.APP_PASSWORD as string
 const redis_key=process.env.REDIS_KEY as string
+const S3_ACCESS_KEY=process.env.S3_ACCESS_KEY as string
+const S3_SECRET_KEY= process.env.S3_SECRET_KET as string
+const S3_BUKETNAME=process.env.S3_BUKETNAME as string
+const REGIN=process.env.REGIN as string
 
 export const env = {
     port,
@@ -26,5 +30,9 @@ export const env = {
     refresh_signiture_admin,
     email_user,
     app_password,
-    redis_key
+    redis_key,
+    S3_ACCESS_KEY,
+    S3_SECRET_KEY,
+    S3_BUKETNAME,
+    REGIN
 }

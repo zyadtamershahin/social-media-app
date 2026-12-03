@@ -4,6 +4,7 @@
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
+    "@types/multer": "^2.3.0",
     "concurrently": "^10.0.7"
   },
   "name": "social-media-app",
@@ -11,6 +12,7 @@
   "description": "",
   "main": "dist/main.js",
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1181.0",
     "ansi-regex": "^6.6.0",
     "ansi-styles": "^6.2.3",
     "bcrypt": "^6.0.0",
@@ -28,6 +30,7 @@
     "get-east-asian-width": "^1.7.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.12.3",
+    "multer": "^2.5.0",
     "nodemailer": "^10.6.1",
     "redis": "^6.3.1",
     "rxjs": "^7.8.2",

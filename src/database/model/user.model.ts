@@ -37,6 +37,10 @@ export const userSchema = new mongoose.Schema({
         enum:role_enum,
         default:role_enum.user
 
+    },
+    image:{
+        type:String,
+        required:false
     }
 })
 

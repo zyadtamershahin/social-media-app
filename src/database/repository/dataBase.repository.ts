@@ -69,4 +69,7 @@ export class DataBaseRepository<TRaw> {
     delete(filter: QueryFilter<TRaw>) {
         return this.model.findOneAndDelete(filter)
     }
+    deleteMany(filter: QueryFilter<TRaw>) {
+        return this.model.deleteMany(filter)
+    }
 }

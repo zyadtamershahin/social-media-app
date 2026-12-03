@@ -13,4 +13,5 @@ export interface IUser {
   age?: number |undefined
   role?:role_enum |undefined
   _id?:string |undefined
+  image?:string
 }

@@ -1,5 +1,7 @@
 import express from "express"
 import auth_router from "./module/auth/auth.controller"
+import post_router from "./module/post/post.controller"
+import comment_router from "./module/comments/comment.controller"
 import { gloabal_handling_error } from "./common/handlingerror";
 import { Applecation_error, not_Found_error } from "./common/exception/error.exception";
 import { success_response } from "./common/exception/success.response"
@@ -30,6 +32,8 @@ app.use(cors({
 
 
 app.use("/auth", auth_router)
+app.use("/posts", post_router)
+app.use("/", comment_router)
 
 
 app.get("/",(req: express.Request, res: express.Response, next: express.NextFunction)=>{

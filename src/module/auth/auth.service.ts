@@ -12,6 +12,7 @@ import { send_email } from "../../common/service/email.service";
 import jwt, { JwtPayload } from "jsonwebtoken";
 import { jwt as zodJwt } from "zod";
 import { Model } from "mongoose";
+import { S3_service, S3Service } from "../../common/service/cloud.service";
 
 
 export class auth_service {
@@ -40,7 +41,7 @@ export class auth_service {
         return {message:"user login succsesfuly", access_token,refresh_token}
     }
 
-    async signup(data :IUser ){
+    async signup(data :IUser , file:Express.Multer.File ){
         let {name,email,password, confirm_password , age ,phone }= data
         let existed_user= await this.authrepository.findOne({filter:{email}})
         if(existed_user){
@@ -52,6 +53,11 @@ export class auth_service {
             }
 
             let otp =Math.round(Math.random()*1000000)
+            let key:string
+            if(file){
+                key = await S3_service.uploadAsset({file:file})
+                let added_user= await this.authrepository.create({email , password:hashed_password ,age , phone ,name,image:key})
+            }
             let added_user= await this.authrepository.create({email , password:hashed_password ,age , phone ,name})
             readis_service_instance.set(`${added_user._id}:OTP`,String(otp) ,60)
             let token = generate_token(added_user)

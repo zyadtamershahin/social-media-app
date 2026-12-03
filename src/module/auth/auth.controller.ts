@@ -7,6 +7,10 @@ import { success_response } from '../../common/exception/success.response';
 import { IReq } from '../../common/interface/IReq.interface';
 import { auth } from '../../common/middleware/auth.middleware';
 import auth_service_instance from './auth.service';
+import { upload } from '../../common/service/multer.service';
+import { multer_enum } from '../../common/enums/multer.enum';
+
+
 
 const router = Router()
 
@@ -17,8 +21,8 @@ router.post('/login', validation(login_schema) ,async (req : Request, res: Respo
 })
 
 
-router.post("/singup" , validation(signup_schema), async (req :Request ,res: Response) : Promise<void> =>{
-    let data = await auth_service_instance.signup(req.body)
+router.post("/singup" ,upload({storageKey:multer_enum.memory_storage}).single("image") , validation(signup_schema), async (req :Request ,res: Response) : Promise<void> =>{
+    let data = await auth_service_instance.signup(req.body , req.file as Express.Multer.File)
     success_response({res,message:"signup", data})
 })
 
