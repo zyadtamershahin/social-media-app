@@ -55,7 +55,7 @@ export class auth_service {
             let otp =Math.round(Math.random()*1000000)
             let key:string
             if(file){
-                key = await S3_service.uploadAsset({file:file})
+                key = await S3_service.uploadLargeAsset({file:file}) as string
                 let added_user= await this.authrepository.create({email , password:hashed_password ,age , phone ,name,image:key})
             }
             let added_user= await this.authrepository.create({email , password:hashed_password ,age , phone ,name})

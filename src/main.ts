@@ -10,11 +10,17 @@ import { rateLimit } from 'express-rate-limit'
 import { env } from "./config/env.service";
 import { database_connection } from "./database/connection";
 import { readis_service_instance } from "./common/service/redis.service";
+import { Request, Response } from 'express';
+import { S3_service } from "./common/service/cloud.service";
+import {promisify} from 'util'
+import {pipeline} from 'stream'
+import notification_router from "./module/notification/notification.controller"
 
 
+const S3GetFile = promisify(pipeline)
 const app = express();
 
-const limit =rateLimit({
+const limit = rateLimit({
     windowMs: 10 * 60 * 1000, // 15 minutes
     limit: 200,
     message: "Too many requests "
@@ -27,22 +33,36 @@ readis_service_instance.connect()
 
 
 app.use(cors({
-    origin:"*"
+    origin: "*"
 }))
 
 
 app.use("/auth", auth_router)
 app.use("/posts", post_router)
 app.use("/", comment_router)
+app.use("/notifications", notification_router)
+app.get("/uploads/*path", async (req: Request, res: Response) => {
+    try{
+        let { path } = req.params as { path: string[] }
+    let key = path.join("/")
+    let { Body, ContentType } = await  S3_service.getAsset({ key: key })
+    S3GetFile(Body as NodeJS.ReadableStream, res)
+    
+    
+    }catch(err){
+        throw new not_Found_error("file not found")
+    }
 
 
-app.get("/",(req: express.Request, res: express.Response, next: express.NextFunction)=>{
+})
+
+app.get("/", (req: express.Request, res: express.Response, next: express.NextFunction) => {
     // throw new not_Found_error()
-    success_response({res,message:"Server is running",data:"test"})
+    success_response({ res, message: "Server is running", data: "test" })
 })
 
 app.use(gloabal_handling_error)
 
-app.listen(env.port, ()=>{
+app.listen(env.port, () => {
     console.log(`Server is running on port ${env.port}`)
 })

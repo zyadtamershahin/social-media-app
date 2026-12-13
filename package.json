@@ -12,7 +12,9 @@
   "description": "",
   "main": "dist/main.js",
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1181.0",
+    "@aws-sdk/client-s3": "^3.1186.0",
+    "@aws-sdk/lib-storage": "^3.1186.0",
+    "@aws-sdk/s3-request-presigner": "^3.1186.0",
     "ansi-regex": "^6.6.0",
     "ansi-styles": "^6.2.3",
     "bcrypt": "^6.0.0",

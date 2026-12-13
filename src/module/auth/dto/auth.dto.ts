@@ -1,5 +1,7 @@
 import z, { email } from "zod";
 
+
+
 export const login_schema ={
     body : z.object({
         email: z.string().email(),
@@ -33,3 +35,5 @@ export interface loginDto {
     password: string;
     isVerified: boolean;
 }
+
+export type signupDto = z.infer<typeof signup_schema>
