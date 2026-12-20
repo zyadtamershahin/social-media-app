@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import { IUser } from "../../common/interface/user.interface";
 import { role_enum } from "../../common/enums/user.enum";
-
+import { Types } from "mongoose";
 
 
 
@@ -27,6 +27,11 @@ export const userSchema = new mongoose.Schema({
     phone: {
         type: String,
     
+    },
+    friendRequests: {
+        type:[Types.ObjectId],
+        ref: "user",
+        default: []
     },
     age: {
         type: Number,

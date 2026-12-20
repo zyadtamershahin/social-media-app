@@ -1,18 +1,40 @@
-import { Schema, model, Types } from "mongoose"
+import { Schema, model, Types } from "mongoose";
+import { IPost, IReaction } from "../../common/interface/post.interface";
+import { ReactionEnum } from "../../common/enums/reaction.enum";
+import { PostPrivacyEnum } from "../../common/enums/privacy.enum";
 
-export interface IPost {
-  content: string
-  author: Types.ObjectId
-  createdAt?: Date
-  updatedAt?: Date
-}
+const reactionSchema = new Schema<IReaction>(
+    {
+        createdBy: { type: Types.ObjectId, ref: "User", required: true },
+        reaction: {
+            type: String,
+            enum: Object.values(ReactionEnum),
+            required: true,
+        },
+    },
+    { timestamps: true }
+);
 
 const postSchema = new Schema<IPost>(
-  {
-    content: { type: String, required: true, trim: true },
-    author: { type: Schema.Types.ObjectId, ref: "User", required: true },
-  },
-  { timestamps: true }
-)
+    {
+        content: { type: String, required: true },
+        createdBy: { type: Types.ObjectId, ref: "User", required: true },
+        attachments: { type: [String], default: [] },
+        mentions: { type: [Types.ObjectId], ref: "User", default: [] },
+        tags: { type: [String], default: [] },
+        reactions: { type: [reactionSchema], default: [] },
+        privacy: {
+            type: String,
+            enum: Object.values(PostPrivacyEnum),
+            default: PostPrivacyEnum.public,
+        },
+        sharedBy: { type: [Types.ObjectId], ref: "User", default: [] },
+        allowShare: { type: Boolean, default: true },
+        allowComment: { type: Boolean, default: true },
+        allowReactions: { type: Boolean, default: true },
+        isDeleted: { type: Boolean, default: false },
+    },
+    { timestamps: true }
+);
 
-export const Post = model<IPost>("Post", postSchema)
+export const postModel = model<IPost>("Post", postSchema);

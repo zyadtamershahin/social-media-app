@@ -9,19 +9,23 @@ import cors from "cors"
 import { rateLimit } from 'express-rate-limit'
 import { env } from "./config/env.service";
 import { database_connection } from "./database/connection";
-import { readis_service_instance } from "./common/service/redis.service";
+import { redis_service_instance } from "./common/service/redis.service";
 import { Request, Response } from 'express';
 import { S3_service } from "./common/service/cloud.service";
 import {promisify} from 'util'
 import {pipeline} from 'stream'
 import notification_router from "./module/notification/notification.controller"
+import { notficationService } from "./common/service/notification.service";
+import { createHandler } from "graphql-http/lib/use/express";
+import { schema } from "./module/gql/schema.gql"; 
+import { auth } from "./common/middleware/auth.middleware";
 
 
 const S3GetFile = promisify(pipeline)
 const app = express();
 
 const limit = rateLimit({
-    windowMs: 10 * 60 * 1000, // 15 minutes
+    windowMs: 10 * 60 * 1000,
     limit: 200,
     message: "Too many requests "
 })
@@ -29,14 +33,14 @@ const limit = rateLimit({
 
 app.use(express.json())
 database_connection()
-readis_service_instance.connect()
+redis_service_instance.connect()
 
 
 app.use(cors({
     origin: "*"
 }))
 
-
+app.all("/graphql",auth,createHandler({schema, context: (req)=>({req})}))
 app.use("/auth", auth_router)
 app.use("/posts", post_router)
 app.use("/", comment_router)
@@ -57,11 +61,21 @@ app.get("/uploads/*path", async (req: Request, res: Response) => {
 })
 
 app.get("/", (req: express.Request, res: express.Response, next: express.NextFunction) => {
-    // throw new not_Found_error()
     success_response({ res, message: "Server is running", data: "test" })
 })
 
 app.use(gloabal_handling_error)
+
+
+app.post("/send notification",(req: express.Request, res: express.Response, next: express.NextFunction) => {
+ let {token} = req.body
+    notficationService.sendNotfication({
+    token,
+    notification: {title: "test", body: "test"}
+})
+})
+
+
 
 app.listen(env.port, () => {
     console.log(`Server is running on port ${env.port}`)

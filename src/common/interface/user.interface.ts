@@ -1,5 +1,5 @@
 import { role_enum } from "../enums/user.enum"
-
+import { Types } from "mongoose"
 
 
 
@@ -14,4 +14,6 @@ export interface IUser {
   role?:role_enum |undefined
   _id?:string |undefined
   image?:string
+  friendRequests?: Types.ObjectId[]  
+  
 }

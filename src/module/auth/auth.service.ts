@@ -7,7 +7,7 @@ import { bad_Request_error, not_Found_error } from "../../common/exception/error
 import { compare } from "bcrypt";
 import { compare_hash, genrate_hash } from "../../common/service/encreption.service";
 import { generate_token } from "../../common/service/token.service";
-import { readis_service_instance, redis_service } from "../../common/service/redis.service";
+import { redis_service_instance, redis_service } from "../../common/service/redis.service";
 import { send_email } from "../../common/service/email.service";
 import jwt, { JwtPayload } from "jsonwebtoken";
 import { jwt as zodJwt } from "zod";
@@ -20,7 +20,7 @@ export class auth_service {
     private user_model:Model<IUser>
     constructor() {
         this.authrepository = new DataBaseRepository<IUser>(UserModel)
-        this.user_model = this.user_model
+        this.user_model = this.user_model = UserModel
     }
     async Login(data: loginDto): Promise<any> {
         
@@ -59,7 +59,7 @@ export class auth_service {
                 let added_user= await this.authrepository.create({email , password:hashed_password ,age , phone ,name,image:key})
             }
             let added_user= await this.authrepository.create({email , password:hashed_password ,age , phone ,name})
-            readis_service_instance.set(`${added_user._id}:OTP`,String(otp) ,60)
+            redis_service_instance.set(`${added_user._id}:OTP`,String(otp) ,60)
             let token = generate_token(added_user)
             let html=`
             <h1>welcome </h1>
